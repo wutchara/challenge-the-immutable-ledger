@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Immutable Ledger</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="app-header">
+        <h1>The Immutable Ledger</h1>
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="normal-mode">🏦 Normal Mode</button>
+            <button class="tab-btn" data-tab="race-mode">⚡ Race Condition Simulator</button>
+        </div>
+    </header>
+
+    <main class="app-content">
+        <!-- Normal Mode -->
+        <section id="normal-mode" class="tab-content active">
+            <div class="dashboard-grid">
+                <div class="panel account-selector-panel">
+                    <h2>Account Selection</h2>
+                    <select id="account-select">
+                        <option value="ACC-001">ACC-001</option>
+                    </select>
+                </div>
+                
+                <div class="panel account-info-panel">
+                    <h2>Account Info</h2>
+                    <div id="account-info">
+                        <p><strong>Name:</strong> <span id="info-name">Loading...</span></p>
+                        <p><strong>Balance:</strong> $<span id="info-balance">0.00</span></p>
+                    </div>
+                </div>
+
+                <div class="panel transfer-panel">
+                    <h2>Transfer Funds</h2>
+                    <form id="transfer-form">
+                        <div class="form-group">
+                            <label for="transfer-type">Event Type</label>
+                            <select id="transfer-type">
+                                <option value="CREDIT">Credit</option>
+                                <option value="DEBIT">Debit</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="transfer-amount">Amount</label>
+                            <input type="number" id="transfer-amount" min="0.01" step="0.01" value="100.00" required>
+                        </div>
+                        <button type="submit" class="btn primary-btn">Submit Transfer</button>
+                    </form>
+                </div>
+
+                <div class="panel history-panel full-width">
+                    <h2>Event History</h2>
+                    <div class="table-container">
+                        <table id="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Version</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- History injected here -->
+                                <tr>
+                                    <td colspan="4" style="text-align: center; color: var(--text-muted)">Loading history...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Race Condition Simulator -->
+        <section id="race-mode" class="tab-content">
+            <div class="race-header panel">
+                <h2>Race Condition Simulator</h2>
+                <p>Test Optimistic Concurrency Control (OCC) by firing two overlapping requests.</p>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="race-account-select">Target Account</label>
+                        <select id="race-account-select">
+                            <option value="ACC-001">ACC-001</option>
+                        </select>
+                    </div>
+                    <button id="fire-both-btn" class="btn danger-btn huge-btn">🔥 Fire Both Requests!</button>
+                </div>
+            </div>
+
+            <div class="race-grid">
+                <div class="panel request-panel" id="req-a-panel">
+                    <h3>Request A</h3>
+                    <div class="form-group">
+                        <label>Event Type</label>
+                        <select id="req-a-type">
+                            <option value="CREDIT">Credit</option>
+                            <option value="DEBIT">Debit</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount</label>
+                        <input type="number" id="req-a-amount" value="500.00" step="0.01">
+                    </div>
+                    <div class="status-box" id="req-a-status">
+                        Ready.
+                    </div>
+                </div>
+
+                <div class="panel request-panel" id="req-b-panel">
+                    <h3>Request B</h3>
+                    <div class="form-group">
+                        <label>Event Type</label>
+                        <select id="req-b-type">
+                            <option value="DEBIT">Debit</option>
+                            <option value="CREDIT">Credit</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount</label>
+                        <input type="number" id="req-b-amount" value="300.00" step="0.01">
+                    </div>
+                    <div class="status-box" id="req-b-status">
+                        Ready.
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Debug Log Panel -->
+    <div id="debug-panel" class="debug-panel collapsed">
+        <div class="debug-header">
+            <h3>Terminal Logs <span class="log-count">0</span></h3>
+            <div class="debug-actions">
+                <button id="clear-logs-btn" class="icon-btn">🗑️ Clear</button>
+                <button id="toggle-debug-btn" class="icon-btn">🔼</button>
+            </div>
+        </div>
+        <div class="debug-content" id="debug-logs">
+            <!-- Logs injected here -->
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
