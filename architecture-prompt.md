@@ -184,27 +184,35 @@ This page demonstrates OCC visually. The layout should show **two side-by-side p
 Please execute the following tasks step-by-step:
 
 - [ ] **Task 1: Setup Infrastructure & Database Seeding.** Create a `docker-compose.yml` at the root level containing `mysql`. Provide an `init.sql` script to create the 3 tables (with the `UNIQUE(account_id, version)` constraint on `account_events`). **CRITICAL:** The `init.sql` MUST also include a script to insert 100 mock accounts into `account_info`, give each a starting balance of 10,000 in `account_balances`, and insert an initial `CREDIT` event (version: 1, amount: 10000) in `account_events` for each account.
-- [ ] **Task 2: Setup Backend.** Create a `/backend` directory. Initialize a NestJS project inside. Install necessary dependencies (TypeORM, MySQL2, uuid).
-- [ ] **Task 3: Backend Middleware & Logging.**
+### Phase 1: Infrastructure (parallel — no dependencies)
+- [ ] **Task 1A: Docker & DB Seeding.** Create `docker-compose.yml` at root with `mysql`. Provide `init.sql` to create the 3 tables (with `UNIQUE(account_id, version)` on `account_events`). **CRITICAL:** `init.sql` MUST insert 100 mock accounts into `account_info`, give each a starting balance of 10,000 in `account_balances`, and insert an initial `CREDIT` event (version: 1, amount: 10000) in `account_events` for each account.
+- [ ] **Task 1B: Setup Backend.** Create `/backend` directory. Initialize NestJS project. Install dependencies (TypeORM, MySQL2, uuid).
+- [ ] **Task 1C: Setup Frontend.** Create `/frontend` directory with `index.html`, `app.js`, and `style.css`. Scaffold the HTML structure with two tabs (Normal Mode + Race Condition Simulator) and the Debug Log Panel. Wire up tab switching. CSS can be completed here. API calls will be wired in Phase 3.
+
+### Phase 2: Backend Core (sequential — depends on Phase 1B)
+- [ ] **Task 2A: Backend Middleware & Logging.**
       - Create `RequestIdMiddleware`: generates UUID v4, attaches to `req.requestId`, sets `X-Request-Id` response header.
       - Create a `LoggerService` wrapper that prepends `[timestamp] [req-id: xxx]` to every log call.
       - Register the middleware globally for all routes.
-- [ ] **Task 4: Backend Entities.** Create TypeORM entities for `AccountInfo`, `AccountEvent`, and `AccountBalance`.
-- [ ] **Task 5: Backend Logic (Event Sourcing + OCC).**
+- [ ] **Task 2B: Backend Entities.** Create TypeORM entities for `AccountInfo`, `AccountEvent`, and `AccountBalance`.
+- [ ] **Task 2C: Backend Logic (Event Sourcing + OCC).**
       - Implement a `TransferService` with the OCC flow: read current version/balance → artificial delay (if env set) → validate → insert with next version → catch duplicate key error and return 409.
       - **Every step MUST be logged with the request-id** (reading state, delay, validating, inserting, success/conflict).
       - Include `requestId` in all JSON response bodies.
       - Implement a `TransferController` (POST `/transfer`).
       - Implement a `QueryController` (GET `/account/:id` for balance, GET `/account/:id/events` for history).
       - After a successful event insert, update the `account_balances` read model inline (same transaction or immediately after).
-- [ ] **Task 6: Setup Frontend.** Create a `/frontend` directory with `index.html`, `app.js`, and `style.css`.
-      - Build the **Debug Log Panel** (collapsible bottom panel, reads `X-Request-Id` from responses, color-coded status, expandable entries, clear button).
-      - Build the **Normal Mode** tab (dashboard with account selector, balance, transfer form, event history).
-      - Build the **Race Condition Simulator** tab (two side-by-side panels, "Fire Both Requests" button, step-by-step timeline logs with request-ids and color coding).
-      - Use `fetch` to call the REST APIs. Wrap all fetch calls in a helper that captures `X-Request-Id` and logs to the debug panel.
-- [ ] **Task 7: Test Script.** Create a `/test-occ.js` script at the project root that:
+
+### Phase 3: Integration (parallel — depends on Phase 2 complete)
+- [ ] **Task 3A: Wire Frontend to APIs.** Connect all `fetch` calls in `app.js`:
+      - Wrap all fetch calls in a helper that captures `X-Request-Id` and logs to the Debug Log Panel.
+      - Normal Mode: account selector loads accounts, transfer form calls POST `/transfer`, balance and event history auto-refresh.
+      - Race Condition Simulator: "Fire Both Requests" sends two simultaneous POST requests via `Promise.all`, displays results in side-by-side panels with request-ids and color coding.
+- [ ] **Task 3B: Test Script.** Create `/test-occ.js` at project root:
       - Fires N concurrent requests (default 5) to the same account using `Promise.all`.
       - Logs each response (status code + body + `X-Request-Id` header).
-      - Prints a summary: how many succeeded (200) vs conflicted (409).
+      - Prints summary: how many succeeded (200) vs conflicted (409).
       - Usage: `node test-occ.js [account_id] [amount] [count]`
-- [ ] **Task 8: Documentation.** Create a root `README.md` explaining how to run Docker, start the backend/frontend, run the test script, how to set `ARTIFICIAL_DELAY_MS` for testing, and how to use `X-Request-Id` to trace FE ↔ BE logs.
+
+### Phase 4: Documentation (depends on all above)
+- [ ] **Task 4: Documentation.** Create root `README.md` explaining how to run Docker, start the backend/frontend, run the test script, how to set `ARTIFICIAL_DELAY_MS` for testing, and how to use `X-Request-Id` to trace FE ↔ BE logs.
